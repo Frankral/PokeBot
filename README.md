@@ -1,0 +1,119 @@
+---
+title: Bot Pokemon IA
+sdk: gradio
+sdk_version: 6.34.0
+python_version: "3.12"
+app_file: app.py
+---
+
+# Bot Pokémon IA
+
+Un bot qui apprend à jouer aux combats Pokémon par **apprentissage par renforcement**, sur
+[Pokémon Showdown](https://pokemonshowdown.com), au format `gen9randombattle`.
+
+Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observe le combat
+(258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
+
+## Essayer le bot
+
+**Affronter le bot** : ouvrir [Pokémon Showdown](https://play.pokemonshowdown.com), se connecter,
+chercher l'utilisateur **AndysBot** (_Find a user_) puis le défier (_Challenge_) en
+**[Gen 9] Random Battle**. Le bot ne répond que pendant les démonstrations, quand il est lancé.
+
+**API web** : pas encore en ligne (adresse à ajouter après le déploiement). En local, voir
+[Essayer l'API](#essayer-lapi).
+
+## Fonctionnalités
+
+- **Entraînement progressif** contre un joueur aléatoire, un joueur « dégâts maximum », un joueur
+  heuristique, puis contre ses anciennes versions, avec suivi des courbes dans MLflow.
+- **Évaluation** du taux de victoire sur des séries de combats.
+- **Jeu contre un humain** : on défie le bot, qui écrit dans le chat, après chaque tour, les
+  actions qu'il envisageait et son estimation de la situation.
+- **API web** légère (FastAPI et NumPy) avec une page de démonstration à partir de situations
+  tirées de vrais combats.
+
+## Résultats
+
+Taux de victoire du modèle le plus abouti, moyenne de deux séries de 500 combats :
+
+| Adversaire | Victoires |
+|---|---|
+| Joueur « dégâts maximum » | 74 % |
+| Joueur heuristique (`SimpleHeuristicsPlayer`) | 61,5 % |
+
+Il n'a pas été mesuré contre des joueurs humains.
+
+## Méthode d'entraînement
+
+Le bot apprend en jouant. À chaque tour, il observe le combat, choisit une action et reçoit des
+points : victoire +10, défaite -10, K.O. ±2, points de vie ±1. L'algorithme **PPO** ajuste peu à
+peu un petit réseau de neurones (deux couches de 128) pour rendre plus probables les actions qui
+rapportent des points. Le masque d'actions interdit les coups impossibles.
+
+L'apprentissage se fait par **paliers**, face à des adversaires de plus en plus forts. Chaque
+étape reprend ce qui a été appris à la précédente.
+
+## Les modèles
+
+`rich` désigne la version du bot à **observation enrichie** (258 valeurs : dégâts estimés, types,
+boosts, banc, météo...). Le numéro est l'étape d'entraînement, pas une méthode différente.
+
+| Modèle | Étape | Adversaire | Décisions (total) | vs dégâts max | vs heuristique |
+|---|---|---|---|---|---|
+| `rich_v1` | 1. Les bases | aléatoire | 100 000 | non mesuré | non mesuré |
+| `rich_v2` | 2. Résister aux attaques | dégâts maximum | 500 000 | 68 % | 54 % |
+| `rich_v3` | 3. Jouer plus finement | heuristique | 900 000 | 68,5 % | 59,5 % |
+| `rich_v4` | 4. Consolider (**modèle retenu**) | heuristique | 1 300 000 | 74 % | 61,5 % |
+
+Les scores sont des moyennes de deux séries de 500 combats. Les étapes 3 et 4 utilisent un taux
+d'apprentissage plus faible (0,0001 au lieu de 0,0003), pour des ajustements plus prudents.
+
+- **Joueur aléatoire** : choisit n'importe quelle action.
+- **Dégâts maximum** : choisit toujours l'attaque la plus puissante contre la cible.
+- **Heuristique** : suit des règles écrites à la main, et sait notamment changer de Pokémon.
+
+Une première version, nommée `ppo_v1` à `ppo_v3`, n'observait que 37 valeurs. Sa meilleure
+mesure (`ppo_v2`) était de 59 % contre dégâts maximum et 45 % contre l'heuristique.
+
+### Courbes d'entraînement (MLflow)
+
+Les quatre étapes, les unes à la suite des autres.
+
+![Taux de victoire sur les 100 derniers combats](images/mlflow_win_rate_100.png)
+
+![Récompense moyenne par combat](images/mlflow_ep_rew_mean.png)
+
+La chute entre deux courbes vient du passage à un adversaire plus fort.
+
+## Technologies
+
+Python, PyTorch, Stable-Baselines3 et sb3-contrib, poke-env, Gymnasium, MLflow, FastAPI, Gradio,
+GitHub Actions.
+
+## Organisation
+
+| Chemin | Contenu |
+|---|---|
+| `src/env.py`, `src/features.py` | environnement, observation, récompense et adversaires |
+| `src/train.py`, `src/evaluate.py` | entraînement et évaluation |
+| `src/play.py` | le bot en combat (serveur local ou officiel) |
+| `api_render/` | API et page de démonstration |
+| `showdown/` | plugin de chat pour un serveur Showdown local |
+| `tests/` | tests automatiques |
+
+## Essayer l'API
+
+```bash
+pip install -r api_render/requirements.txt
+uvicorn api_render.main:app --port 8011
+```
+
+Puis ouvrir http://localhost:8011 (page de démonstration) ou http://localhost:8011/docs.
+
+## Limites
+
+- Pas de téracristallisation.
+- Pas de mémoire des tours précédents.
+- Les talents et les objets sont peu pris en compte.
+- Il reste parfois en combat malgré un désavantage de type.

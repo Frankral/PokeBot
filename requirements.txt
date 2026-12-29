@@ -1,0 +1,12 @@
+# Déploiement (Spaces, Render, CI). Versions complètes du PC : requirements-lock.txt
+torch>=2.5
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+poke-env==0.17.0
+gymnasium>=1.0
+numpy
+huggingface_hub
+fastapi
+uvicorn
+pydantic
+gradio==6.34.0
