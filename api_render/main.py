@@ -3,6 +3,7 @@
 Le fichier model.npz est créé par : python -m src.export_model
 """
 
+import asyncio
 import json
 import os
 from contextlib import asynccontextmanager
@@ -29,7 +30,7 @@ def load_examples() -> list:
 
 
 EXAMPLES = load_examples()
-BOT = {"username": None, "player": None}
+BOT = {"username": None, "player": None, "error": None}
 
 
 @asynccontextmanager
@@ -42,7 +43,7 @@ async def lifespan(app: FastAPI):
 
         if bot.settings():
             BOT["username"] = bot.settings()[0]
-            BOT["player"], task = bot.start(think, input_size(load_weights()))
+            task = asyncio.create_task(bot.run(think, input_size(load_weights()), BOT))
     yield
     if task:
         task.cancel()
@@ -65,9 +66,10 @@ def play_page():
 def bot_status():
     player = BOT["player"]
     return {
-        "configured": player is not None,
+        "configured": BOT["username"] is not None,
         "connected": bool(player and player.ps_client.logged_in.is_set()),
         "username": BOT["username"],
+        "error": BOT["error"],
     }
 
 
