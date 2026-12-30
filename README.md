@@ -14,6 +14,10 @@ Un bot qui apprend à jouer aux combats Pokémon par **apprentissage par renforc
 Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observe le combat
 (258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
 
+## Pipeline du projet
+
+![Pipeline : combats Showdown, entraînement PPO suivi par MLflow, modèle, API FastAPI, CI/CD GitHub, déploiement Render, évaluation](images/pipeline.png)
+
 ## Le modèle et son code
 
 | Ce qu'on cherche | Emplacement |
