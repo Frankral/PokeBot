@@ -15,6 +15,7 @@ Un projet étudiant : un bot qui apprend à jouer aux combats Pokémon sur
 
 - **Code** : https://github.com/Frankral/PokeBot
 - **Démonstration en ligne** : https://pokebot-4b7p.onrender.com
+- **Combattre le bot** : https://pokebot-1-6kbk.onrender.com
 
 ## Comment il apprend
 

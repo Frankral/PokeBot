@@ -22,7 +22,7 @@ RUN python3 -m venv venv && venv/bin/pip install --no-cache-dir -r api_render/re
 COPY src src
 COPY api_render api_render
 COPY render-showdown render-showdown
-COPY showdown/pokebot-local.ts pokemon-showdown/server/chat-plugins/
+COPY showdown/pokebot-local.ts render-showdown/pokebot-autobattle.ts pokemon-showdown/server/chat-plugins/
 
 RUN cd pokemon-showdown \
     && cat config/config-example.js ../render-showdown/config.js > config/config.js \

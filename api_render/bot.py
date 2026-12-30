@@ -67,6 +67,10 @@ async def run(think, size: int, state: dict):
             account_configuration=AccountConfiguration(name, password),
             server_configuration=server,
             battle_format=BATTLE_FORMAT,
+            # Serveur personnel : plusieurs joueurs à la fois, et le chronomètre
+            # ferme les combats abandonnés
+            max_concurrent_battles=5 if server.websocket_url.startswith("ws://localhost") else 1,
+            start_timer_on_battle_start=server.websocket_url.startswith("ws://localhost"),
         )
         watch_errors(player, state)
         state["player"] = player

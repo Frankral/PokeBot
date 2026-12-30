@@ -18,9 +18,10 @@ Aucune variable d'environnement ni mot de passe n'est nécessaire.
 
 ## Jouer
 
-1. Ouvrir l'adresse `https://NOM.onrender.com` : elle redirige vers le client Showdown relié à ce serveur.
+1. Ouvrir https://pokebot-1-6kbk.onrender.com : l'adresse redirige vers le client Showdown relié à ce serveur.
 2. Choisir un pseudo libre (*Choose name*), différent de ceux des comptes officiels.
-3. *Find a user* → `PokeBot` → *Challenge*, format **[Gen 9] Random Battle**.
+3. Le combat contre `PokeBot` démarre tout seul (`pokebot-autobattle.ts`, 5 combats à la fois au plus).
+4. Pour rejouer : *Find a user* → `PokeBot` → *Challenge*, format **[Gen 9] Random Battle**.
 
 ## Limites
 

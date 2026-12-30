@@ -12,10 +12,9 @@
     <h1>Bot Pokémon.</h1>
     <p class="lead">Il a appris à combattre en jouant.</p>
     <div class="actions">
-      <a class="button" href="/jouer">Jouer</a>
+      <a class="button" href="https://pokebot-1-6kbk.onrender.com" target="_blank" rel="noopener">Combattre le bot</a>
       <a href="#demo">Voir ses choix ›</a>
     </div>
-    <div class="status" id="status" aria-live="polite">Vérification du bot...</div>
   </header>
 
   <section id="demo">
@@ -36,11 +35,11 @@
   <section>
     <h2>Comment jouer.</h2>
     <ol>
-      <li>Ouvre <a href="https://play.pokemonshowdown.com" target="_blank" rel="noopener">Pokémon Showdown</a> et choisis un pseudo.</li>
-      <li><em>Find a user</em>, puis cherche <strong>AndysBot</strong>.</li>
-      <li><em>Challenge</em>, format <strong>[Gen 9] Random Battle</strong>.</li>
+      <li>Clique sur <a href="https://pokebot-1-6kbk.onrender.com" target="_blank" rel="noopener">Combattre le bot</a>.</li>
+      <li>Choisis un pseudo (<em>Choose name</em>).</li>
+      <li>Le combat contre <strong>PokeBot</strong> démarre tout seul.</li>
     </ol>
-    <p class="muted">Le bot joue seulement pendant les démonstrations.</p>
+    <p class="muted">Le premier chargement peut prendre une à deux minutes. Pour rejouer : <em>Find a user</em>, <strong>PokeBot</strong>, <em>Challenge</em>.</p>
   </section>
 
   <section>
@@ -132,19 +131,6 @@ function render(example, data) {
   }
 }
 
-async function botStatus() {
-  try {
-    const data = await (await fetch("/bot/status", { cache: "no-store" })).json();
-    $("status").textContent = data.connected ? "Bot en ligne"
-      : !data.configured || (data.error || "").includes("locked") ? "Bot disponible pendant les démos"
-      : "Bot en cours de connexion";
-    $("status").classList.toggle("ready", data.connected);
-    if (data.configured && !data.connected && !(data.error || "").includes("locked")) setTimeout(botStatus, 5000);
-  } catch (error) {
-    $("status").textContent = "État du bot inconnu";
-  }
-}
-
 async function load() {
   try {
     const response = await fetch("/examples");
@@ -165,7 +151,6 @@ async function load() {
 
 $("example").addEventListener("change", show);
 $("ask").addEventListener("click", ask);
-botStatus();
 load();
 </script>
 </body>

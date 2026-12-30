@@ -15,9 +15,10 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 (258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
 
 <p align="center">
-  <a href="https://pokebot-4b7p.onrender.com/jouer"><img src="https://img.shields.io/badge/%E2%96%B6%20Tester%20le%20bot-e3463b?style=for-the-badge" alt="Tester le bot" height="44"></a>
+  <a href="https://pokebot-1-6kbk.onrender.com"><img src="https://img.shields.io/badge/%E2%96%B6%20Combattre%20le%20bot-e3463b?style=for-the-badge" alt="Combattre le bot" height="44"></a>
   &nbsp;
   <a href="https://pokebot-4b7p.onrender.com"><img src="https://img.shields.io/badge/Tester%20l'API-0071e3?style=for-the-badge" alt="Tester l'API" height="44"></a>
+  <a href="https://huggingface.co/Frankral/pokeBot"><img src="https://img.shields.io/badge/Hugging%20Face-ffd21e?style=for-the-badge" alt="Hugging Face" height="44"></a>
 </p>
 
 ## Membres du groupe
@@ -28,8 +29,8 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 | 2838      | RAKOTONAIVO Faniloniaina Andy    |
 | 2890      | RALAIVAO Ambinintsoa Francky     |
 
-**Envie de tester le bot ?** Il joue pendant les démonstrations :
-[contactez-nous](https://github.com/Frankral/PokeBot/issues) pour convenir d'un moment.
+**Envie de tester le bot ?** Cliquez sur « Combattre le bot » ; en cas de problème,
+[contactez-nous](https://github.com/Frankral/PokeBot/issues).
 
 ## Pipeline du projet
 
@@ -50,9 +51,9 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 
 ## Essayer le bot
 
-- **[Tester le bot](https://pokebot-4b7p.onrender.com/jouer)** : les étapes pour le défier sur
-  Showdown. Il ne répond que pendant les démonstrations : Showdown bloque les adresses des
-  hébergeurs comme Render, il est donc lancé depuis un ordinateur personnel.
+- **[Combattre le bot](https://pokebot-1-6kbk.onrender.com)** : notre serveur Showdown. Choisissez
+  un pseudo (*Choose name*) et le combat contre `PokeBot` démarre tout seul. Le premier chargement
+  peut prendre une à deux minutes. Détails dans [`render-showdown/`](render-showdown/).
 - **[Tester l'API](https://pokebot-4b7p.onrender.com)** : des situations d'exemple à soumettre au
   modèle, et la documentation sur [`/docs`](https://pokebot-4b7p.onrender.com/docs).
 

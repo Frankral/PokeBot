@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict
 
 # Doivent rester identiques à src/env.py (vérifié par les tests)
@@ -59,7 +59,8 @@ def style():
 
 @app.get("/jouer", include_in_schema=False)
 def play_page():
-    return FileResponse(HERE / "jouer.html")
+    # Serveur Showdown personnel : le combat contre PokeBot y démarre tout seul
+    return RedirectResponse("https://pokebot-1-6kbk.onrender.com")
 
 
 @app.get("/bot/status")

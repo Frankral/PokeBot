@@ -4,6 +4,9 @@
 // Les joueurs et le bot choisissent un pseudo sans compte
 exports.noguestsecurity = true;
 
+// Le combat contre PokeBot démarre dès que le joueur a choisi son pseudo
+exports.pokebotautobattle = true;
+
 // Aucun accès console : ni depuis une adresse IP, ni par les sockets REPL
 exports.consoleips = [];
 exports.repl = false;
