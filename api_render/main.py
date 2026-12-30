@@ -51,6 +51,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Pokémon RL Bot API", lifespan=lifespan)
 
 
+@app.get("/style.css", include_in_schema=False)
+def style():
+    return FileResponse(HERE / "style.css")
+
+
 @app.get("/jouer", include_in_schema=False)
 def play_page():
     return FileResponse(HERE / "jouer.html")

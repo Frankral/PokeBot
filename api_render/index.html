@@ -4,56 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bot Pokémon IA</title>
-<style>
-  :root { color-scheme: light dark; --line: #8886; --accent: #3b6fe0; }
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; line-height: 1.5; }
-  select, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); }
-  select { width: 100%; }
-  button { background: var(--accent); color: #fff; border: 0; cursor: pointer; margin-top: 12px; }
-  button:disabled { opacity: .5; cursor: default; }
-  .duel { display: flex; gap: 12px; margin-top: 16px; }
-  .card { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-  .card strong { text-transform: capitalize; }
-  .bar { height: 8px; border-radius: 4px; background: var(--accent); }
-  .choice { margin: 8px 0; }
-  pre { overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 12px; }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<h1>Bot Pokémon IA</h1>
-<p>Choisis une situation tirée d'un vrai combat (Gen 9 Random Battle) et demande au bot quoi jouer.</p>
+<main>
+  <header>
+    <span class="pill" id="status" aria-live="polite">Vérification du bot...</span>
+    <h1>Bot Pokémon <span>IA</span></h1>
+    <p class="muted">Un bot qui a appris à combattre tout seul, par apprentissage par renforcement.<br>Sauras-tu le battre ?</p>
+    <div class="actions">
+      <a class="button" href="/jouer">▶ Jouer contre le bot</a>
+      <a class="button secondary" href="#demo">Tester ses décisions</a>
+    </div>
+  </header>
 
-<select id="example" aria-label="Situation"></select>
-<div class="duel">
-  <div class="card" id="bot"></div>
-  <div class="card" id="opponent"></div>
-</div>
-<button id="ask" disabled>Demander au bot</button>
+  <section class="panel">
+    <h2>Comment jouer</h2>
+    <ol class="steps">
+      <li><div>Clique sur <strong>Jouer contre le bot</strong> et attends qu'il soit prêt (une à deux minutes s'il dormait).</div></li>
+      <li><div>Ouvre Showdown depuis cette page, et <strong>garde l'onglet du bot ouvert</strong>.</div></li>
+      <li><div>Choisis un pseudo (<em>Choose name</em>), puis <em>Find a user</em> : <code>AndysBot</code>.</div></li>
+      <li><div>Clique sur <em>Challenge</em> et choisis <strong>[Gen 9] Random Battle</strong>.</div></li>
+      <li><div>Combats ! Après chaque tour, le bot explique son choix dans le chat.</div></li>
+    </ol>
+  </section>
 
-<div id="result" aria-live="polite"></div>
-<details>
-  <summary>Voir la réponse brute de l'API</summary>
-  <pre id="raw">Aucune requête pour l'instant.</pre>
-</details>
-<p><a href="/docs">Documentation de l'API</a></p>
+  <section class="panel" id="demo">
+    <h2>Que jouerait le bot ?</h2>
+    <p class="muted">Choisis une situation tirée d'un vrai combat.</p>
+    <select id="example" aria-label="Situation"></select>
+    <div class="duel">
+      <div class="card" id="bot"></div>
+      <div class="vs">VS</div>
+      <div class="card" id="opponent"></div>
+    </div>
+    <div class="actions"><button class="button" id="ask" disabled>Demander au bot</button></div>
+    <div id="result" aria-live="polite"></div>
+    <details>
+      <summary class="muted">Voir la réponse brute de l'API</summary>
+      <pre id="raw">Aucune requête pour l'instant.</pre>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>Ses résultats</h2>
+    <div class="stats">
+      <div class="stat"><strong>74 %</strong>contre un joueur qui tape au plus fort</div>
+      <div class="stat"><strong>61,5 %</strong>contre un joueur à règles (heuristique)</div>
+      <div class="stat"><strong>1,3 M</strong>décisions d'entraînement</div>
+    </div>
+    <p class="muted" style="margin-top:12px">Victoires moyennes sur deux séries de 500 combats. Pas encore mesuré contre des humains.</p>
+  </section>
+
+  <footer class="muted">
+    <a href="https://github.com/Frankral/PokeBot">Code sur GitHub</a> · <a href="/docs">Documentation de l'API</a>
+  </footer>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
+const COLORS = {
+  normal: "#8a8a70", fire: "#e2662c", water: "#3f7fe0", electric: "#c99a00", grass: "#4f9e3a", ice: "#3fa9b5",
+  fighting: "#b23a30", poison: "#8d3f9a", ground: "#b58b3a", flying: "#7a6fd0", psychic: "#e0447a", bug: "#7f9020",
+  rock: "#9a8530", ghost: "#5d4a8a", dragon: "#5a35d8", dark: "#5a4a40", steel: "#77809a", fairy: "#c8628f"
+};
 let examples = [];
 
-function add(parent, tag, text) {
+function add(parent, tag, text, className) {
   const node = document.createElement(tag);
   node.textContent = text;
+  if (className) node.className = className;
   parent.append(node);
   return node;
 }
 
+function bar(parent, percent) {
+  add(add(parent, "div", "", "track"), "div", "", "fill").style.width = percent + "%";
+}
+
 function card(element, title, mon) {
   element.replaceChildren();
-  add(element, "div", title);
-  add(element, "strong", mon.nom);
-  add(element, "div", "Types : " + mon.types.join(" / "));
+  add(element, "div", title, "muted");
+  add(element, "div", mon.nom, "name");
+  const types = add(element, "div", "", "types");
+  for (const type of mon.types) add(types, "span", type, "type").style.background = COLORS[type] || "#777";
   add(element, "div", "PV : " + mon.pv + " %" + (mon.statut ? " (" + mon.statut + ")" : ""));
+  bar(element, mon.pv);
 }
 
 function show() {
@@ -91,15 +127,23 @@ function label(example, id) {
 function render(example, data) {
   const result = $("result");
   result.replaceChildren();
-  add(result, "h2", label(example, data.action_id));
-  add(result, "p", "Estimation de la situation : " + data.reflexion.situation + " (positif = favorable au bot)");
+  add(result, "div", "→ " + label(example, data.action_id), "decision");
+  add(result, "p", "Estimation de la situation : " + data.reflexion.situation + " (positif = favorable au bot)", "muted");
   for (const choice of data.reflexion.choix) {
-    const row = add(result, "div", "");
-    row.className = "choice";
+    const row = add(result, "div", "", "choice");
     add(row, "div", label(example, choice.id) + " : " + Math.round(choice.probabilite * 100) + " %");
-    const bar = add(row, "div", "");
-    bar.className = "bar";
-    bar.style.width = choice.probabilite * 100 + "%";
+    bar(row, choice.probabilite * 100);
+  }
+}
+
+async function botStatus() {
+  try {
+    const data = await (await fetch("/bot/status", { cache: "no-store" })).json();
+    $("status").textContent = data.connected ? "Bot en ligne" : data.configured ? "Bot en cours de connexion" : "Bot désactivé";
+    $("status").classList.toggle("ready", data.connected);
+    if (data.configured && !data.connected) setTimeout(botStatus, 5000);
+  } catch (error) {
+    $("status").textContent = "État du bot inconnu";
   }
 }
 
@@ -123,6 +167,7 @@ async function load() {
 
 $("example").addEventListener("change", show);
 $("ask").addEventListener("click", ask);
+botStatus();
 load();
 </script>
 </body>
