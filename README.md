@@ -14,42 +14,47 @@ Un bot qui apprend à jouer aux combats Pokémon par **apprentissage par renforc
 Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observe le combat
 (258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
 
+<p align="center">
+  <a href="https://pokebot-4b7p.onrender.com/jouer"><img src="https://img.shields.io/badge/%E2%96%B6%20Tester%20le%20bot-e3463b?style=for-the-badge" alt="Tester le bot" height="44"></a>
+  &nbsp;
+  <a href="https://pokebot-4b7p.onrender.com"><img src="https://img.shields.io/badge/Tester%20l'API-0071e3?style=for-the-badge" alt="Tester l'API" height="44"></a>
+</p>
+
+## Membres du groupe
+
+| Matricule | Nom et prénom(s)                 |
+| --------- | -------------------------------- |
+| 2818      | RAHARIMALALA Jeanne Elalie Rosia |
+| 2838      | RAKOTONAIVO Faniloniaina Andy    |
+| 2890      | RALAIVAO Ambinintsoa Francky     |
+
+**Envie de tester le bot ?** Il joue pendant les démonstrations :
+[contactez-nous](https://github.com/Frankral/PokeBot/issues) pour convenir d'un moment.
+
 ## Pipeline du projet
 
 ![Pipeline : combats Showdown, entraînement PPO suivi par MLflow, modèle, API FastAPI, CI/CD GitHub, déploiement Render, évaluation](images/pipeline.png)
 
 ## Le modèle et son code
 
-| Ce qu'on cherche | Emplacement |
-|---|---|
-| **Le modèle entraîné** (retenu : `rich_v4`) | [`checkpoints/rich_v4.zip`](checkpoints/rich_v4.zip) |
-| Sa copie allégée pour l'API | [`api_render/model.npz`](api_render/model.npz) |
-| **Le code**, dans [`src/`](src/) : | |
-| Création du réseau et entraînement (`MaskablePPO`) | [`src/train.py`](src/train.py) |
-| Ce que le bot observe | [`src/observation.py`](src/observation.py) (`embed_battle`), [`src/features.py`](src/features.py) (`extra_features`) |
-| Récompense et adversaires | [`src/env.py`](src/env.py) (`calc_reward`, `OPPONENTS`) |
-| Choix d'une action en combat | [`src/play.py`](src/play.py) (`think`) |
-| Évaluation | [`src/evaluate.py`](src/evaluate.py) |
+| Ce qu'on cherche                                   | Emplacement                                                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Le modèle entraîné** (retenu : `rich_v4`)        | [`checkpoints/rich_v4.zip`](checkpoints/rich_v4.zip)                                                                 |
+| Sa copie allégée pour l'API                        | [`api_render/model.npz`](api_render/model.npz)                                                                       |
+| **Le code**, dans [`src/`](src/) :                 |                                                                                                                      |
+| Création du réseau et entraînement (`MaskablePPO`) | [`src/train.py`](src/train.py)                                                                                       |
+| Ce que le bot observe                              | [`src/observation.py`](src/observation.py) (`embed_battle`), [`src/features.py`](src/features.py) (`extra_features`) |
+| Récompense et adversaires                          | [`src/env.py`](src/env.py) (`calc_reward`, `OPPONENTS`)                                                              |
+| Choix d'une action en combat                       | [`src/play.py`](src/play.py) (`think`)                                                                               |
+| Évaluation                                         | [`src/evaluate.py`](src/evaluate.py)                                                                                 |
 
 ## Essayer le bot
 
-**▶ [Affronter le bot](https://pokebot-4b7p.onrender.com/jouer)** : les étapes pour le défier sur
-Showdown. Le bot ne répond que pendant les démonstrations : Showdown bloque les adresses des
-hébergeurs comme Render, il est donc lancé depuis un ordinateur personnel.
-
-**[API web et situations d'exemple](https://pokebot-4b7p.onrender.com)**
-
-### Mettre le service en ligne (Render, une seule fois)
-
-_New > Web Service_, choisir ce dépôt, puis :
-
-| Réglage | Valeur |
-|---|---|
-| Root Directory | (laisser vide) |
-| Build Command | `pip install -r api_render/requirements-bot.txt` |
-| Start Command | `uvicorn api_render.main:app --host 0.0.0.0 --port $PORT` |
-| Instance Type | Free |
-| Environment | `PYTHON_VERSION` = `3.12.1` (pas de compte bot : Showdown bloque les adresses de Render) |
+- **[Tester le bot](https://pokebot-4b7p.onrender.com/jouer)** : les étapes pour le défier sur
+  Showdown. Il ne répond que pendant les démonstrations : Showdown bloque les adresses des
+  hébergeurs comme Render, il est donc lancé depuis un ordinateur personnel.
+- **[Tester l'API](https://pokebot-4b7p.onrender.com)** : des situations d'exemple à soumettre au
+  modèle, et la documentation sur [`/docs`](https://pokebot-4b7p.onrender.com/docs).
 
 ## Fonctionnalités
 
@@ -65,10 +70,10 @@ _New > Web Service_, choisir ce dépôt, puis :
 
 Taux de victoire du modèle le plus abouti, moyenne de deux séries de 500 combats :
 
-| Adversaire | Victoires |
-|---|---|
-| Joueur « dégâts maximum » | 74 % |
-| Joueur heuristique (`SimpleHeuristicsPlayer`) | 61,5 % |
+| Adversaire                                    | Victoires |
+| --------------------------------------------- | --------- |
+| Joueur « dégâts maximum »                     | 74 %      |
+| Joueur heuristique (`SimpleHeuristicsPlayer`) | 61,5 %    |
 
 Il n'a pas été mesuré contre des joueurs humains.
 
@@ -87,12 +92,12 @@ L'apprentissage se fait par **paliers**, face à des adversaires de plus en plus
 `rich` désigne la version du bot à **observation enrichie** (258 valeurs : dégâts estimés, types,
 boosts, banc, météo...). Le numéro est l'étape d'entraînement, pas une méthode différente.
 
-| Modèle | Étape | Adversaire | Décisions (total) | vs dégâts max | vs heuristique |
-|---|---|---|---|---|---|
-| `rich_v1` | 1. Les bases | aléatoire | 100 000 | non mesuré | non mesuré |
-| `rich_v2` | 2. Résister aux attaques | dégâts maximum | 500 000 | 68 % | 54 % |
-| `rich_v3` | 3. Jouer plus finement | heuristique | 900 000 | 68,5 % | 59,5 % |
-| `rich_v4` | 4. Consolider (**modèle retenu**) | heuristique | 1 300 000 | 74 % | 61,5 % |
+| Modèle    | Étape                             | Adversaire     | Décisions (total) | vs dégâts max | vs heuristique |
+| --------- | --------------------------------- | -------------- | ----------------- | ------------- | -------------- |
+| `rich_v1` | 1. Les bases                      | aléatoire      | 100 000           | non mesuré    | non mesuré     |
+| `rich_v2` | 2. Résister aux attaques          | dégâts maximum | 500 000           | 68 %          | 54 %           |
+| `rich_v3` | 3. Jouer plus finement            | heuristique    | 900 000           | 68,5 %        | 59,5 %         |
+| `rich_v4` | 4. Consolider (**modèle retenu**) | heuristique    | 1 300 000         | 74 %          | 61,5 %         |
 
 Les scores sont des moyennes de deux séries de 500 combats. Les étapes 3 et 4 utilisent un taux
 d'apprentissage plus faible (0,0001 au lieu de 0,0003), pour des ajustements plus prudents.
@@ -121,14 +126,14 @@ GitHub Actions.
 
 ## Organisation
 
-| Chemin | Contenu |
-|---|---|
-| `src/env.py`, `src/features.py` | environnement, observation, récompense et adversaires |
-| `src/train.py`, `src/evaluate.py` | entraînement et évaluation |
-| `src/play.py` | le bot en combat (serveur local ou officiel) |
-| `api_render/` | API et page de démonstration |
-| `showdown/` | plugin de chat pour un serveur Showdown local |
-| `tests/` | tests automatiques |
+| Chemin                            | Contenu                                               |
+| --------------------------------- | ----------------------------------------------------- |
+| `src/env.py`, `src/features.py`   | environnement, observation, récompense et adversaires |
+| `src/train.py`, `src/evaluate.py` | entraînement et évaluation                            |
+| `src/play.py`                     | le bot en combat (serveur local ou officiel)          |
+| `api_render/`                     | API et page de démonstration                          |
+| `showdown/`                       | plugin de chat pour un serveur Showdown local         |
+| `tests/`                          | tests automatiques                                    |
 
 ## Essayer l'API
 
