@@ -21,8 +21,8 @@
   <section class="panel">
     <h2>Comment jouer</h2>
     <ol class="steps">
-      <li><div>Clique sur <strong>Jouer contre le bot</strong> et attends qu'il soit prêt (une à deux minutes s'il dormait).</div></li>
-      <li><div>Ouvre Showdown depuis cette page, et <strong>garde l'onglet du bot ouvert</strong>.</div></li>
+      <li><div>Clique sur <strong>Jouer contre le bot</strong>. Le bot ne répond que pendant les démonstrations.</div></li>
+      <li><div>Ouvre Showdown depuis cette page.</div></li>
       <li><div>Choisis un pseudo (<em>Choose name</em>), puis <em>Find a user</em> : <code>AndysBot</code>.</div></li>
       <li><div>Clique sur <em>Challenge</em> et choisis <strong>[Gen 9] Random Battle</strong>.</div></li>
       <li><div>Combats ! Après chaque tour, le bot explique son choix dans le chat.</div></li>
@@ -139,9 +139,11 @@ function render(example, data) {
 async function botStatus() {
   try {
     const data = await (await fetch("/bot/status", { cache: "no-store" })).json();
-    $("status").textContent = data.connected ? "Bot en ligne" : data.configured ? "Bot en cours de connexion" : "Bot désactivé";
+    $("status").textContent = data.connected ? "Bot en ligne"
+      : !data.configured || (data.error || "").includes("locked") ? "Bot disponible pendant les démos"
+      : "Bot en cours de connexion";
     $("status").classList.toggle("ready", data.connected);
-    if (data.configured && !data.connected) setTimeout(botStatus, 5000);
+    if (data.configured && !data.connected && !(data.error || "").includes("locked")) setTimeout(botStatus, 5000);
   } catch (error) {
     $("status").textContent = "État du bot inconnu";
   }

@@ -77,6 +77,10 @@ async def run(think, size: int, state: dict):
             challenges.cancel()
             await player.ps_client.stop_listening()
         state["error"] = state.get("error") or "connexion non confirmée par Showdown"
+        if "locked" in state["error"]:
+            # Adresse bloquée par Showdown : insister ne servirait à rien et serait abusif
+            print(f"Connexion refusée par Showdown, abandon : {state['error']}", flush=True)
+            return
         print(f"Bot non connecté ({state['error']}), nouvel essai dans {delay} s", flush=True)
         await asyncio.sleep(delay)
         delay = min(delay * 2, 1800)  # attentes de plus en plus longues pour ne pas insister

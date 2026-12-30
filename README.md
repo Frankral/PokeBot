@@ -22,21 +22,22 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 | Sa copie allégée pour l'API | [`api_render/model.npz`](api_render/model.npz) |
 | **Le code**, dans [`src/`](src/) : | |
 | Création du réseau et entraînement (`MaskablePPO`) | [`src/train.py`](src/train.py) |
-| Ce que le bot observe | [`src/env.py`](src/env.py) (`embed_battle`), [`src/features.py`](src/features.py) (`extra_features`) |
+| Ce que le bot observe | [`src/observation.py`](src/observation.py) (`embed_battle`), [`src/features.py`](src/features.py) (`extra_features`) |
 | Récompense et adversaires | [`src/env.py`](src/env.py) (`calc_reward`, `OPPONENTS`) |
 | Choix d'une action en combat | [`src/play.py`](src/play.py) (`think`) |
 | Évaluation | [`src/evaluate.py`](src/evaluate.py) |
 
 ## Essayer le bot
 
-**▶ [Affronter le bot](https://ADRESSE-RENDER.onrender.com/jouer)** : la page réveille le bot (une à
-deux minutes), puis indique les étapes pour le défier sur Showdown.
+**▶ [Affronter le bot](https://pokebot-4b7p.onrender.com/jouer)** : les étapes pour le défier sur
+Showdown. Le bot ne répond que pendant les démonstrations : Showdown bloque les adresses des
+hébergeurs comme Render, il est donc lancé depuis un ordinateur personnel.
 
-**[API web et situations d'exemple](https://ADRESSE-RENDER.onrender.com)**
+**[API web et situations d'exemple](https://pokebot-4b7p.onrender.com)**
 
 ### Mettre le service en ligne (Render, une seule fois)
 
-_New > Web Service_, choisir ce dépôt, nommer le service `andysbot`, puis :
+_New > Web Service_, choisir ce dépôt, puis :
 
 | Réglage | Valeur |
 |---|---|
@@ -44,7 +45,7 @@ _New > Web Service_, choisir ce dépôt, nommer le service `andysbot`, puis :
 | Build Command | `pip install -r api_render/requirements-bot.txt` |
 | Start Command | `uvicorn api_render.main:app --host 0.0.0.0 --port $PORT` |
 | Instance Type | Free |
-| Environment | `PYTHON_VERSION` = `3.12.1`, `BOT_USERNAME` = `AndysBot`, `SHOWDOWN_PASSWORD` = mot de passe du bot |
+| Environment | `PYTHON_VERSION` = `3.12.1` (pas de compte bot : Showdown bloque les adresses de Render) |
 
 ## Fonctionnalités
 

@@ -11,7 +11,7 @@
   <header>
     <span class="pill" id="status" aria-live="polite">Réveil du bot...</span>
     <h1>Affronter le <span>bot</span></h1>
-    <p class="muted">Garde cet onglet ouvert : il empêche le bot de s'endormir pendant le combat.</p>
+    <p class="muted">Défie le bot sur Showdown en suivant les étapes ci-dessous.</p>
     <div class="actions">
       <a class="button" id="open" href="https://play.pokemonshowdown.com" target="_blank" rel="noopener" aria-disabled="true">Ouvrir Showdown</a>
       <a class="button secondary" href="/">Accueil</a>
@@ -34,19 +34,24 @@ const $ = id => document.getElementById(id);
 
 async function check() {
   let delay = 5000;
+  let canOpen = false;
   try {
     const data = await (await fetch("/bot/status", { cache: "no-store" })).json();
     if (data.connected) {
       $("status").textContent = "Le bot est prêt. Tu peux le défier.";
       $("name").textContent = data.username;
+      canOpen = true;
       delay = 240000; // toutes les 4 minutes : la page ouverte maintient le service éveillé
+    } else if (!data.configured || (data.error || "").includes("locked")) {
+      // Le bot est lancé à la main depuis un autre ordinateur : ce serveur ne peut pas le savoir
+      $("status").textContent = "Le bot joue pendant les démonstrations. S'il est lancé, défie-le.";
+      canOpen = true;
+      delay = 240000;
     } else {
-      $("status").textContent = data.configured
-        ? "Connexion du bot à Showdown en cours..."
-        : "Le bot n'est pas activé sur ce serveur.";
+      $("status").textContent = "Connexion du bot à Showdown en cours...";
     }
     $("status").classList.toggle("ready", data.connected);
-    $("open").setAttribute("aria-disabled", String(!data.connected));
+    $("open").setAttribute("aria-disabled", String(!canOpen));
   } catch (error) {
     $("status").textContent = "Serveur injoignable, nouvel essai...";
   }
