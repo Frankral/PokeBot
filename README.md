@@ -4,6 +4,7 @@ sdk: gradio
 sdk_version: 6.34.0
 python_version: "3.12"
 app_file: app.py
+ai-source-code: src/
 ---
 
 # Bot Pokémon IA
@@ -14,13 +15,6 @@ Un bot qui apprend à jouer aux combats Pokémon par **apprentissage par renforc
 Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observe le combat
 (258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
 
-<p align="center">
-  <a href="https://pokebot-1-6kbk.onrender.com"><img src="https://img.shields.io/badge/%E2%96%B6%20Combattre%20le%20bot-e3463b?style=for-the-badge" alt="Combattre le bot" height="44"></a>
-  &nbsp;
-  <a href="https://pokebot-4b7p.onrender.com"><img src="https://img.shields.io/badge/Tester%20l'API-0071e3?style=for-the-badge" alt="Tester l'API" height="44"></a>
-  <a href="https://huggingface.co/Frankral/pokeBot"><img src="https://img.shields.io/badge/Hugging%20Face-ffd21e?style=for-the-badge" alt="Hugging Face" height="44"></a>
-</p>
-
 ## Membres du groupe
 
 | Matricule | Nom et prénom(s)                 |
@@ -28,6 +22,13 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 | 2818      | RAHARIMALALA Jeanne Elalie Rosia |
 | 2838      | RAKOTONAIVO Faniloniaina Andy    |
 | 2890      | RALAIVAO Ambinintsoa Francky     |
+
+<p align="center">
+  <a href="https://pokebot-1-6kbk.onrender.com"><img src="https://img.shields.io/badge/%E2%96%B6%20Combattre%20le%20bot-e3463b?style=for-the-badge" alt="Combattre le bot" height="44"></a>
+  &nbsp;
+  <a href="https://pokebot-4b7p.onrender.com"><img src="https://img.shields.io/badge/Tester%20l'API-0071e3?style=for-the-badge" alt="Tester l'API" height="44"></a>
+  <a href="https://huggingface.co/Frankral/pokeBot"><img src="https://img.shields.io/badge/Hugging%20Face-ffd21e?style=for-the-badge" alt="Hugging Face" height="44"></a>
+</p>
 
 **Envie de tester le bot ?** Cliquez sur « Combattre le bot » ; en cas de problème,
 [contactez-nous](https://github.com/Frankral/PokeBot/issues).
@@ -52,7 +53,7 @@ Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observ
 ## Essayer le bot
 
 - **[Combattre le bot](https://pokebot-1-6kbk.onrender.com)** : notre serveur Showdown. Choisissez
-  un pseudo (*Choose name*) et le combat contre `PokeBot` démarre tout seul. Le premier chargement
+  un pseudo (_Choose name_) et le combat contre `PokeBot` démarre tout seul. Le premier chargement
   peut prendre une à deux minutes. Détails dans [`render-showdown/`](render-showdown/).
 - **[Tester l'API](https://pokebot-4b7p.onrender.com)** : des situations d'exemple à soumettre au
   modèle, et la documentation sur [`/docs`](https://pokebot-4b7p.onrender.com/docs).
