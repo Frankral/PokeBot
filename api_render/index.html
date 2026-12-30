@@ -9,30 +9,17 @@
 <body>
 <main>
   <header>
-    <h1>Un bot qui joue aux combats Pokémon</h1>
-    <p>Projet de M1 : le bot a appris en jouant des combats sur Pokémon Showdown (apprentissage par
-      renforcement, format Gen 9 Random Battle).</p>
+    <h1>Bot Pokémon.</h1>
+    <p class="lead">Il a appris à combattre en jouant.</p>
     <div class="actions">
-      <a class="button" href="/jouer">Jouer contre lui</a>
-      <a href="#demo">voir ce qu'il jouerait</a>
+      <a class="button" href="/jouer">Jouer</a>
+      <a href="#demo">Voir ses choix ›</a>
     </div>
     <div class="status" id="status" aria-live="polite">Vérification du bot...</div>
   </header>
 
-  <section>
-    <h2>Pour le défier</h2>
-    <ol>
-      <li>Ouvre <a href="https://play.pokemonshowdown.com" target="_blank" rel="noopener">Pokémon Showdown</a> et choisis un pseudo (<em>Choose name</em>).</li>
-      <li>Avec <em>Find a user</em>, cherche <code>AndysBot</code>.</li>
-      <li>Clique sur <em>Challenge</em>, format <strong>[Gen 9] Random Battle</strong>.</li>
-      <li>Après chaque tour, il écrit dans le chat ce qu'il envisageait.</li>
-    </ol>
-    <p class="muted">Il n'est allumé que pendant les démonstrations.</p>
-  </section>
-
   <section id="demo">
     <h2>Que jouerait-il ?</h2>
-    <p>Six situations tirées de vrais combats :</p>
     <select id="example" aria-label="Situation"></select>
     <div class="duel">
       <div class="card" id="bot"></div>
@@ -41,20 +28,28 @@
     <div class="actions"><button class="button" id="ask" disabled>Demander au bot</button></div>
     <div id="result" aria-live="polite"></div>
     <details>
-      <summary class="muted">Voir la réponse brute de l'API</summary>
+      <summary>Réponse de l'API</summary>
       <pre id="raw">Aucune requête pour l'instant.</pre>
     </details>
   </section>
 
   <section>
-    <h2>Ce qu'il vaut</h2>
-    <table>
-      <tr><th>Adversaire</th><th>Victoires</th></tr>
-      <tr><td>Programme qui tape toujours au plus fort</td><td>74 %</td></tr>
-      <tr><td>Programme à règles (heuristique)</td><td>61,5 %</td></tr>
-    </table>
-    <p class="muted">Moyenne de deux séries de 500 combats, après 1,3 million de décisions d'entraînement.
-      Jamais mesuré contre des humains : il ne téracristallise pas et oublie les tours précédents.</p>
+    <h2>Comment jouer.</h2>
+    <ol>
+      <li>Ouvre <a href="https://play.pokemonshowdown.com" target="_blank" rel="noopener">Pokémon Showdown</a> et choisis un pseudo.</li>
+      <li><em>Find a user</em>, puis cherche <strong>AndysBot</strong>.</li>
+      <li><em>Challenge</em>, format <strong>[Gen 9] Random Battle</strong>.</li>
+    </ol>
+    <p class="muted">Le bot joue seulement pendant les démonstrations.</p>
+  </section>
+
+  <section>
+    <h2>Ses victoires.</h2>
+    <div class="figures">
+      <div><strong>74 %</strong><span>contre l'attaque maximale</span></div>
+      <div><strong>61,5 %</strong><span>contre l'heuristique</span></div>
+    </div>
+    <p class="muted">Sur deux séries de 500 combats contre des programmes. Pas encore mesuré contre des humains.</p>
   </section>
 
   <footer class="muted">
