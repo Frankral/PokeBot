@@ -11,6 +11,7 @@ import numpy as np
 from poke_env import (
     AccountConfiguration,
     LocalhostServerConfiguration,
+    ServerConfiguration,
     ShowdownServerConfiguration,
 )
 
@@ -35,7 +36,9 @@ def settings():
     if not name:
         return None
     if os.environ.get("BOT_SERVER") == "local":
-        return name, None, LocalhostServerConfiguration
+        port = os.environ.get("SHOWDOWN_PORT", "8000")
+        url = f"ws://localhost:{port}/showdown/websocket"
+        return name, None, ServerConfiguration(url, LocalhostServerConfiguration.authentication_url)
     return (name, password, ShowdownServerConfiguration) if password else None
 
 
