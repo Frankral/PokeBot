@@ -1,0 +1,7 @@
+{
+  "name": "AndysBot",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": { "cpus": 2 },
+  "postCreateCommand": "pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install stable-baselines3==2.9.2 sb3-contrib==2.9.2 poke-env==0.17.0 gymnasium numpy",
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

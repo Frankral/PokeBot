@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affronter le bot Pokémon</title>
+<style>
+  :root { color-scheme: light dark; --line: #8886; --accent: #3b6fe0; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; line-height: 1.6; }
+  .status { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .button { display: inline-block; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; }
+  .button[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+  code { font-size: 1.1em; }
+</style>
+</head>
+<body>
+<h1>Affronter le bot Pokémon</h1>
+<p class="status" id="status" aria-live="polite">Réveil du bot...</p>
+<ol>
+  <li>Garde <strong>cet onglet ouvert</strong> : il empêche le bot de s'endormir pendant le combat.</li>
+  <li>Ouvre Showdown avec le bouton ci-dessous.</li>
+  <li>Choisis un pseudo (<em>Choose name</em>).</li>
+  <li>Clique sur <em>Find a user</em> et cherche <code id="name">le bot</code>.</li>
+  <li>Clique sur <em>Challenge</em>, choisis <strong>[Gen 9] Random Battle</strong> et lance le défi.</li>
+  <li>Le bot accepte. Après chaque tour, il explique son choix dans le chat du combat.</li>
+</ol>
+<p><a class="button" id="open" href="https://play.pokemonshowdown.com" target="_blank" rel="noopener" aria-disabled="true">Ouvrir Showdown</a></p>
+<p><a href="/">Essayer le bot sur des situations d'exemple</a></p>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function check() {
+  let delay = 5000;
+  try {
+    const data = await (await fetch("/bot/status", { cache: "no-store" })).json();
+    if (data.connected) {
+      $("status").textContent = "Le bot est prêt. Tu peux le défier.";
+      $("name").textContent = data.username;
+      $("open").setAttribute("aria-disabled", "false");
+      delay = 240000; // toutes les 4 minutes : la page ouverte maintient le service éveillé
+    } else {
+      $("status").textContent = data.configured
+        ? "Connexion du bot à Showdown en cours..."
+        : "Le bot n'est pas activé sur ce serveur.";
+      $("open").setAttribute("aria-disabled", "true");
+    }
+  } catch (error) {
+    $("status").textContent = "Serveur injoignable, nouvel essai...";
+  }
+  setTimeout(check, delay);
+}
+
+check();
+</script>
+</body>
+</html>

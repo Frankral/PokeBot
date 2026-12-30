@@ -14,14 +14,37 @@ Un bot qui apprend à jouer aux combats Pokémon par **apprentissage par renforc
 Il utilise PPO avec masque d'actions (`MaskablePPO`) : à chaque tour, il observe le combat
 (258 valeurs) et choisit une attaque ou un changement de Pokémon parmi les actions légales.
 
+## Le modèle et son code
+
+| Ce qu'on cherche | Emplacement |
+|---|---|
+| **Le modèle entraîné** (retenu : `rich_v4`) | [`checkpoints/rich_v4.zip`](checkpoints/rich_v4.zip) |
+| Sa copie allégée pour l'API | [`api_render/model.npz`](api_render/model.npz) |
+| **Le code**, dans [`src/`](src/) : | |
+| Création du réseau et entraînement (`MaskablePPO`) | [`src/train.py`](src/train.py) |
+| Ce que le bot observe | [`src/env.py`](src/env.py) (`embed_battle`), [`src/features.py`](src/features.py) (`extra_features`) |
+| Récompense et adversaires | [`src/env.py`](src/env.py) (`calc_reward`, `OPPONENTS`) |
+| Choix d'une action en combat | [`src/play.py`](src/play.py) (`think`) |
+| Évaluation | [`src/evaluate.py`](src/evaluate.py) |
+
 ## Essayer le bot
 
-**Affronter le bot** : ouvrir [Pokémon Showdown](https://play.pokemonshowdown.com), se connecter,
-chercher l'utilisateur **AndysBot** (_Find a user_) puis le défier (_Challenge_) en
-**[Gen 9] Random Battle**. Le bot ne répond que pendant les démonstrations, quand il est lancé.
+**▶ [Affronter le bot](https://ADRESSE-RENDER.onrender.com/jouer)** : la page réveille le bot (une à
+deux minutes), puis indique les étapes pour le défier sur Showdown.
 
-**API web** : pas encore en ligne (adresse à ajouter après le déploiement). En local, voir
-[Essayer l'API](#essayer-lapi).
+**[API web et situations d'exemple](https://ADRESSE-RENDER.onrender.com)**
+
+### Mettre le service en ligne (Render, une seule fois)
+
+_New > Web Service_, choisir ce dépôt, nommer le service `andysbot`, puis :
+
+| Réglage | Valeur |
+|---|---|
+| Root Directory | (laisser vide) |
+| Build Command | `pip install -r api_render/requirements-bot.txt` |
+| Start Command | `uvicorn api_render.main:app --host 0.0.0.0 --port $PORT` |
+| Instance Type | Free |
+| Environment | `PYTHON_VERSION` = `3.12.1`, `BOT_USERNAME` = `AndysBot`, `SHOWDOWN_PASSWORD` = mot de passe du bot |
 
 ## Fonctionnalités
 

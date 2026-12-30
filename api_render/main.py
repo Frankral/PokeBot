@@ -5,6 +5,7 @@ Le fichier model.npz est créé par : python -m src.export_model
 
 import json
 import os
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -28,8 +29,41 @@ def load_examples() -> list:
 
 
 EXAMPLES = load_examples()
+BOT = {"username": None, "player": None}
 
-app = FastAPI(title="Pokémon RL Bot API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Connecte le bot à Showdown au démarrage, si BOT_USERNAME est défini."""
+    task = None
+    if os.environ.get("BOT_USERNAME"):
+        # Import ici : l'API seule n'a besoin ni de poke-env ni du dossier src/
+        from api_render import bot
+
+        if bot.settings():
+            BOT["username"] = bot.settings()[0]
+            BOT["player"], task = bot.start(think, input_size(load_weights()))
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(title="Pokémon RL Bot API", lifespan=lifespan)
+
+
+@app.get("/jouer", include_in_schema=False)
+def play_page():
+    return FileResponse(HERE / "jouer.html")
+
+
+@app.get("/bot/status")
+def bot_status():
+    player = BOT["player"]
+    return {
+        "configured": player is not None,
+        "connected": bool(player and player.ps_client.logged_in.is_set()),
+        "username": BOT["username"],
+    }
 
 
 @lru_cache(maxsize=1)
